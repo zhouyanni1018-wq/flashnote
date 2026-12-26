@@ -701,14 +701,28 @@ function renderScene(){
     img.style.height = Math.round(94 * (SIZE[whoNow] || 100) / 100) + "%";
   }else img.style.height = "";
   if(img.getAttribute("src") !== src){
-    if(GOT[src]){ img.classList.remove("loading"); img.onload = img.onerror = null; img.src = src; }
-    else{
-      // 这张还没下载到：先藏起来，到了再淡入。不然会看到上一个人的立绘站在这里
+    // 都不要假设缓存一定可用：先藏起来，真正 onload 后再显示。
+    // 偶尔网络失败、GitHub Pages 刚更新、或浏览器缓存失效时，最多重试两次。
+    img.classList.add("loading");
+    var loadSrc = src, tries = 0;
+    img.onload = function(){
+      if(img.getAttribute("src") !== loadSrc) return;
+      GOT[src] = 1;
+      img.classList.remove("loading");
+    };
+    img.onerror = function(){
+      if(img.getAttribute("src") !== loadSrc) return;
       img.classList.add("loading");
-      img.onload = function(){ GOT[src] = 1; img.classList.remove("loading"); };
-      img.onerror = function(){ if(img.getAttribute("src") === src) setTimeout(function(){ if(img.getAttribute("src") === src) img.src = src + (src.indexOf("?") < 0 ? "?r=" : "&r=") + Date.now(); }, 1500); };
-      img.src = src;
-    }
+      if(tries++ < 2){
+        setTimeout(function(){
+          if(img.getAttribute("src") !== loadSrc) return;
+          loadSrc = src + (src.indexOf("?") < 0 ? "?r=" : "&r=") + Date.now();
+          img.src = loadSrc;
+        }, 1200 * (tries + 1));
+      }
+    };
+    img.src = loadSrc;
+    if(img.complete && img.naturalWidth > 0){ GOT[src] = 1; img.classList.remove("loading"); }
   }
   $("app").style.backgroundImage = 'url("' + (o ? (z.on === "zj" && z.c.zj.booth ? ART.booth : o.bg) : roomBg()) + '")';
   $("app").classList.toggle("dark", !!(o && o.dark));
@@ -2552,14 +2566,16 @@ $("closeSkin").addEventListener("click", function(){ closeDlg(skinDlg); });
 loadSkins(function(){ if(Object.keys(SKIN).length) renderScene(); });
 
 /* ---------- 自动记忆：聊得够多时，把较早的对话整理成“他自己记住的事” ----------
-   清单分两部分：
+   清单分三部分：
    【关于她】长期的事实（喜好、生日、身边的人、约定……），一直留着；
-   【发生过的事】标日期，只记重要的，同一天合成一行，多了就把最早的几天合成一句概括。
+   【发生过的事】标日期，只记重要的，同一天合成一行；
+   【更早】超过三天的旧事件会自动移到这里。
    这样聊得再多，长期的东西也不会被挤掉。 */
 var REMEMBER_AT = 80;   // 还没整理过的消息攒到这么多条就整理一次
 var KEEP_RECENT = 10;   // 最近这几条先不整理，留到下一次
 var AUTO_MAX = 6000;
 
+var RECENT_DAYS = 3;   // 最近几天的事件不压缩
 var EARLIER_MAX = 12;
 var KEEP_MAX = 4000;   // 「重要的事」上限
 var remembering = false;
@@ -2607,6 +2623,44 @@ function dedupeLines(lines){
     out.push(l);
   });
   return out;
+}
+function isOlderEventLine(line){
+  var s = String(line || ""), mt, valid = false;
+  var d = bjDate(), y = d.getUTCFullYear(), m = d.getUTCMonth() + 1, day = d.getUTCDate();
+  var today = Date.UTC(y, m - 1, day);
+  var re = /(\d{1,2})\s*[\/月]\s*(\d{1,2})/g;
+  while((mt = re.exec(s))){
+    var mm = +mt[1], dd = +mt[2];
+    if(mm < 1 || mm > 12 || dd < 1 || dd > 31) continue;
+    var yy = y; if(mm > m + 1) yy = y - 1;
+    var t = Date.UTC(yy, mm - 1, dd);
+    var diff = (today - t) / 86400000;
+    if(diff < RECENT_DAYS) return false;   // 最近三天或未来日期都不动
+    valid = true;
+  }
+  return valid;
+}
+function archiveOlderInParts(p){
+  var moved = [];
+  p.happened = (p.happened || []).filter(function(l){
+    if(isOlderEventLine(l)){ moved.push(l); return false; }
+    return true;
+  });
+  moved.forEach(function(l){
+    if(!memCovered(l, p.earlier || [])) p.earlier.push(l);
+  });
+  p.earlier = dedupeLines(p.earlier || []);
+  return moved.length;
+}
+function archiveOlderEvents(){
+  if(!state.auto || !state.auto.trim()) return false;
+  var p = memParts(state.auto);
+  archiveOlderInParts(p);
+  var out = memJoin(p).replace(/^- （还没有）\s*$/gm, "").trim();
+  if(out === state.auto) return false;
+  state.auto = out;
+  saveAuto();
+  return true;
 }
 function pendingCount(){ return (state.pending || []).length; }
 function savePending(){ return lsSet("pending", state.pending || []); }
@@ -2807,6 +2861,7 @@ function memoryWithCandidates(cands){
       add++;
     }
   });
+  archiveOlderInParts(p);
   var out = memJoin(p).replace(/^- （还没有）\s*$/gm, "").trim();
   return {text: out, add: add, skip: skip};
 }
@@ -3206,6 +3261,7 @@ state.zj = newZj();
   state.zj = adoptZj(lsGet("zj"));
   var c = lsGet("chat"); if(c && Array.isArray(c.messages)) state.msgs = c.messages;
   var a = lsGet("auto"); if(a && typeof a.text === "string"){ state.auto = a.text; state.upto = Number(a.upto) || 0; }
+  archiveOlderEvents();
   var kk = lsGet("keep"); if(typeof kk === "string") state.keep = kk;
   var pd = lsGet("pending"); if(Array.isArray(pd)) state.pending = pd;
   var p = lsGet("profile");
