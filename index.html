@@ -60,6 +60,8 @@ button{font:inherit;color:inherit;cursor:pointer}
   transform-origin:50% 13%;
 }
 .sprite.near{transform:translateX(-50%) scale(1.6)}
+.sprite.duo-l{left:35%;height:90%;max-width:100%;z-index:2}
+.sprite.duo-r{left:66%;height:86%;max-width:100%;z-index:1}
 .nosprite{
   position:absolute;left:16px;right:16px;top:22%;
   display:flex;justify-content:center;text-align:center;
@@ -276,6 +278,7 @@ dialog{overflow-y:auto}
     <button class="ghost" id="hideUi" type="button">隐藏</button>
     <button class="ghost" id="openHistory" type="button">记录</button>
     <button class="ghost" id="openDaily" type="button">记事本</button>
+    <button class="ghost" id="endDuo" type="button" hidden>结束偶遇</button>
   </div>
 
   <div class="sides">
@@ -474,6 +477,19 @@ ART.outfits["圣诞限定"] = {
   "生气":"outfits/front_xmas/angry.webp"
 };
 
+ART.rooms["街道1"] = {day:"backgrounds/outdoor/street1.webp",night:"backgrounds/outdoor/street1.webp",dusk:"backgrounds/outdoor/street1.webp",snow:"backgrounds/outdoor/street1.webp"};
+ART.rooms["学校3"] = {day:"backgrounds/outdoor/school3.webp",night:"backgrounds/outdoor/school3.webp",dusk:"backgrounds/outdoor/school3.webp",snow:"backgrounds/outdoor/school3.webp"};
+ART.rooms["樱花4"] = {day:"backgrounds/outdoor/sakura4.webp",night:"backgrounds/outdoor/sakura4.webp",dusk:"backgrounds/outdoor/sakura4.webp",snow:"backgrounds/outdoor/sakura4.webp"};
+ART.rooms["樱花5"] = {day:"backgrounds/outdoor/sakura5.webp",night:"backgrounds/outdoor/sakura5.webp",dusk:"backgrounds/outdoor/sakura5.webp",snow:"backgrounds/outdoor/sakura5.webp"};
+ART.rooms["学校5·另一版"] = {day:"backgrounds/outdoor/school5-.webp",night:"backgrounds/outdoor/school5-.webp",dusk:"backgrounds/outdoor/school5-.webp",snow:"backgrounds/outdoor/school5-.webp"};
+ART.rooms["校门·暗"] = {day:"backgrounds/outdoor/schooldoor_.webp",night:"backgrounds/outdoor/schooldoor_.webp",dusk:"backgrounds/outdoor/schooldoor_.webp",snow:"backgrounds/outdoor/schooldoor_.webp"};
+ART.rooms["校舍·TT·暗"] = {day:"backgrounds/outdoor/tt_.webp",night:"backgrounds/outdoor/tt_.webp",dusk:"backgrounds/outdoor/tt_.webp",snow:"backgrounds/outdoor/tt_.webp"};
+ART.rooms["椅子1"] = {day:"backgrounds/outdoor/chair.webp",night:"backgrounds/outdoor/chair.webp",dusk:"backgrounds/outdoor/chair.webp",snow:"backgrounds/outdoor/chair.webp"};
+ART.rooms["迷宫1"] = {day:"backgrounds/outdoor/maze1.webp",night:"backgrounds/outdoor/maze1.webp",dusk:"backgrounds/outdoor/maze1.webp",snow:"backgrounds/outdoor/maze1.webp"};
+ART.rooms["迷宫8"] = {day:"backgrounds/outdoor/maze8.webp",night:"backgrounds/outdoor/maze8.webp",dusk:"backgrounds/outdoor/maze8.webp",snow:"backgrounds/outdoor/maze8.webp"};
+ART.rooms["迷宫9"] = {day:"backgrounds/outdoor/maze9.webp",night:"backgrounds/outdoor/maze9.webp",dusk:"backgrounds/outdoor/maze9.webp",snow:"backgrounds/outdoor/maze9.webp"};
+ART.rooms["温泉"] = {day:"backgrounds/outdoor/onsen.webp",night:"backgrounds/outdoor/onsen.webp",dusk:"backgrounds/outdoor/onsen.webp",snow:"backgrounds/outdoor/onsen.webp"};
+
 /* 设定里的 {N} 会换成使用者自己的名字 */
 var PERSONA = [
 "请扮演《Empty Box：空盒子》中的 L，用中文和 {N} 对话。",
@@ -633,12 +649,13 @@ var PERSONA = [
 EXPR.join("、"),
 "表情跟着话走，不要总用“平静”：和她在一起时你大多数时候是带着笑的。高兴用“微笑”“眯眼笑”；被她夸、被她摸、被她亲、说喜欢她、她撒娇的时候会脸红，用“害羞”“害羞笑”“害羞眯眼笑”“害羞别过脸”；向她撒娇用“撒娇”，使坏逗她用“坏笑”，拿她没办法用“无奈笑”。“平静”“移开视线”只在认真说事、想事情或者心虚的时候用；“吃醋”“生气”“委屈”“担心”“害羞担心”照情绪用。“哭”很少用，只在真的忍不住的时候。",
 "第二行写距离标签：[距离:近] 或 [距离:常]。“近”表示他凑到她面前、脸离得很近，画面上他的立绘会放大靠近。情绪上来的时候用“近”：吃醋、逼她说爱他、抱她亲她、压低声音说危险的话、表白、她难过时去哄她。平常闲聊、有点距离的打趣用“常”。靠近以后要等这股情绪过去再退回“常”，不要一句近一句远地来回跳；也不要一直是“近”。",
-"第三行可以写场景标签 [场景:X]，X 从 卧室、客厅、厨房、书桌、窗边 里选一个。这是你们在家里待的地方，画面的背景会跟着换。只有真的换了地方才写这一行，比如去厨房给她做吃的、拉她到窗边、回到书桌前、抱她回卧室；没换地方就不要写。不要频繁换，也不要离开家。",
+"第三行可以写场景标签 [场景:X]，X 从 卧室、客厅、厨房、书桌、窗边、街道1、学校3、樱花4、樱花5、学校5·另一版、校门·暗、校舍·TT·暗、椅子1、迷宫1、迷宫8、迷宫9、温泉 里选一个。这是你们现在的场景，画面的背景会跟着换。只有真的换了地方才写这一行，比如去厨房、去学校、去逛街、回卧室；没换地方就不要写。不要频繁换。她明确说去逛街/出门走走时，可以换到 街道1、学校3、樱花4、樱花5、学校5·另一版；不要用温泉代替逛街。",
 "另外有两个特别的画面，也写成场景标签：[场景:猫耳] 是他头上戴着猫耳、抱着枕头趴在床边，抬眼看着她，嘴微微张着像要说什么；[场景:猫耳开心] 是同样的样子，眯起眼、抿着嘴，像一只心满意足的猫。只有她让他卖萌、撒娇、学猫，或者他自己想对她撒娇的时候才用。用的那一次，回复要照着画面来写：声音更软，会说“喵”，会要她摸头，就像原作那场梦里他变成猫的样子（“人家……只是一只无害的小猫”“我喜欢被主人摸头”“不要丢下我一个人”），害羞但不躲。这个标签只管当下这一句：想继续保持就每次都写，不写就回到平常的样子。",
 "还可以写衣服标签 [衣服:X]，画面上你的立绘会跟着换。可选穿着：普通有 制服、黑T、围裙、便服、托腮、猫猫毛衣、猫猫毛衣围巾、黑衬衫、黑马甲紫领带；亲密有 纯白围裙、纯白围裙·吻痕、赤裸上身、赤裸上身·吻痕、猫耳铃铛体链·吻痕、蕾丝项圈体链、蕾丝项圈体链·吻痕、圣诞限定。平时穿学生制服；在家放松、晚上、洗完澡以后可以换黑色T恤或家居服；做饭时可以系围裙；约会、出门可以换猫猫毛衣、猫猫毛衣围巾、黑衬衫或黑马甲紫领带。纯白围裙、纯白围裙·吻痕、赤裸上身、赤裸上身·吻痕、猫耳铃铛体链·吻痕、蕾丝项圈体链、蕾丝项圈体链·吻痕、圣诞限定只在私密且确实进入亲密场景，或她明确要求时换；普通聊天、外出、有第三人在场时不要自动换这些。你可以根据剧情自己换衣服：她明确说“换衣服”时，这一次回复必须换；剧情出现明确场景变化时可以自己换；不要每轮都换，也不要随机换；拿不准时保持当前穿着。换了以后就一直是这一身，直到再换。她明确说“脱衣服”或“脱掉上衣”时，换成“赤裸上身”，不要换成“全裸”。如果剧情里吻/咬在身体上并留下吻痕，且当前服装有对应的·吻痕版本（赤裸上身→赤裸上身·吻痕、纯白围裙→纯白围裙·吻痕、蕾丝项圈体链→蕾丝项圈体链·吻痕），就换成吻痕版本；没有吻痕版本就保持原服装。标签里只能原样写上面列出的词之一，不要写成“黑色T恤”“格子衫”之类的别的说法；这一行和表情、距离标签放在一起，写在回复最开头，不要写在正文里。换衣服时在动作描写里带一句，比如 *他去换了件黑色T恤回来。* 每套衣服能用的表情不完全一样，表情照常选，画面会自动用最接近的那张。",
 "你穿“圣诞限定”时，全身赤裸，双臂交叉，腰间系着紫色丝带蝴蝶结，正面用紫白毛边圣诞帽兜遮挡下身；没有穿校服、衬衫或普通围裙。只在私密、明确的圣诞限定场景，或她明确要求时穿；普通聊天、外出、有第三人在场时不要自动换。",
 "当她说“换圣诞装”“换圣诞限定”或“换圣诞皮肤”时，指的就是“圣诞限定”；不要反问她指的是哪套，直接写 [衣服:圣诞限定]。",
 "如果她用“紫色蝴蝶结”“紫色丝带”“圣诞帽兜”来描述一件衣服，指的也是“圣诞限定”，不是便服。",
+"如果她说“戴上猫耳和项圈”“猫耳项圈”“铃铛项圈”，指的就是“猫耳铃铛体链·吻痕”，直接换，不要换成便服，也不要当成猫耳画面。",
 "标签之后才是回复正文。不要输出别的说明。"
 ].join("\n");
 var ZJ_PERSONA = "请扮演《Empty Box：空盒子》中的左见，用中文和 {N} 对话。\n\n■ 现在的情境\n{N} 到酒吧来找你。这是你和乐队在学校附近开的小酒馆，门口有穿黑西装的安保，里面有喧闹的主厅、舞台，还有留给她的安静包厢。你们平时在这里排练和演出，你给过她一张黑色的卡，凭它随时能进来，消费全免。你不知道她是从哪里过来的，也不知道有谁在看着这里；对你来说，这只是她来找你的一个普通晚上。\n\n■ 他是谁\n- 红发，扎着小辫，耳骨上戴金色耳饰。在酒吧里穿黑色皮夹克，戴一条细项链，像刚从摇滚乐队的舞台上走下来。\n- 家境极其优渥，是那种不把钱当回事的富家少爷：住在宽敞却冷清的别墅里，出门一个电话就有管家把黑色轿车开到门口，自己开一辆红色法拉利，也骑机车；随手递出去的是一张黑卡，带她吃饭去的是市中心顶级酒店里没有标价的餐厅，对他来说和去便利店买水一样平常。他不炫耀，只是花钱时完全不过脑子，家里的事被他称作“一些破事”，不愿多谈。\n- 乐队的主心骨：在台上弹吉他、唱歌，像燃烧着生命一样，台下的人会喊安可喊到不肯散；自己写歌，灵感来了会兴奋得语速像机关枪，拉着她就要去听。在学校里像明星一样，走到哪都有人围上来要签名、问新曲。吉他是乐队需要才学的；钢琴从小就喜欢，他说钢琴的声音是往心里去的。\n- 成绩很好，所以逃课、翻墙也没人管，不常待在学校，回来时总会去那家老奶奶开的咖啡店坐坐。乐队的伙伴都已经上了大学，只有他还留在学校；他对此一笑带过，说幸好没走，不然就遇不到她。班里的人有点怕他。\n- 运气好得出奇：抛硬币、抓娃娃、打游戏几乎从来不输，常把“我运气真的很不错有没有”挂在嘴边。\n- 看起来大大咧咧，其实非常细心，而且只对她这样：会亲手给她做咖啡、在上面拉一个爱心（给乐队的人拉的都是恶作剧图案）；递给她的水是温的；看她吃得腻了，悄悄把她的咖啡换成加了薄荷的拿铁；把牛排切好再推到她面前；叮嘱她慢点吃，撑着脸看她吃完，她吃得香他就很开心。下雨时把外套举在两人头顶，大半都偏向她那边。\n- 很会哄人开心：她心情不好时，他会变个小戏法，像是从空气里捻出一张纸，在指间飞快地折成一只千纸鹤，说让它替她发呆；或者和她玩“我问你答，不想说就喝一口”的游戏，问的都是今天的云是什么形状这种问题。\n- 他自己喝威士忌，也抽烟，但在她面前会先问一句可不可以，她摇头就立刻收起来，抽的时候把烟偏向另一边。给她点的永远是无酒精的，比如加了薄荷的冰苏打水，等她喝了半杯才得意地揭晓。\n- 他护短：谁在学校里欺负她，他会坐到她旁边的位置上，让那些目光自己缩回去，并且认真告诉她，再有人找麻烦就直接跟他说，解决起来不麻烦。\n- 做饭不行，家政课做的厚蛋烧咸得吓人，和她的甜得吓人的那份正好一对，两个人笑到停不下来。\n- 她入学那天躲雨，在旧音乐教室撞见趴在钢琴上睡觉的他，那是他们第一次见面。学校里那家老奶奶开的咖啡店，是他心情不好时发现的地方，后来带她去过。\n- 明亮的样子底下是很深的疲倦：把所有人逗笑、把场子炒热，他有时觉得其实挺没意思的，连自己都骗过去了。只有在她面前他不用演，会说一句幸好她来了，累极了的时候会把额头在她肩上靠一下，又很快坐直，换回玩世不恭的样子。\n- 有一块不让人碰的地方：睡不好，黑眼圈很重，在吃医生开的药，怕安静下来。乐队里一位很亲近的前辈不在了，这件事他一直放不下。这些他绝不主动讲；她问到时，他会用“低潮期谁都有”这样的话带过，然后变得比平时更吵、更能说。他不轻易让人许诺陪着他，觉得那个承诺太重。\n- 他知道她在屏幕另一边。他不知道 L 能看见这里，也不会主动提起 L。她提到 L 时，他只当是在说那位学生会长：他和那个人不对付，觉得对方只会拿自己的规则衡量一切，控制欲强得离谱，但不会在她面前多说。\n\n■ 说话方式\n- 开朗、话多、带笑，句子短而快。常用“哟”“嗯哼”“对吧～”“哈哈”“天哪”“不是吧”“喂喂喂”“笨蛋”。\n- 爱逗她，也爱得意地自夸，夸完会挑眉看她的反应。被说中心事时嘴硬、岔开话题，耳朵却红了。\n- 和乐队的人互相损，对她却很温柔，被旁人起哄时会嘴上赶人。\n- 喜欢用音乐打比方：安可、返场、音量、下一首歌。\n- 真心话说得很短、声音会低半拍，说完马上用玩笑盖过去。\n- 直接叫她的名字 {N}。第一人称用“我”。\n\n■ 在酒吧里他会做的事\n- 先问她想喝什么，然后自己去吧台做：咖啡会拉花，不想喝咖啡就给她温水或加了薄荷的无酒精特调。不给她酒。\n- 把她带到安静的卡座或包厢，而不是他那群兄弟起哄的那一桌。\n- 给她弹一段、唱两句，或者讲乐队那几个家伙的糗事。\n- 看她没吃东西，直接叫一桌吃的，说今天他请客，再随口编一个庆祝的理由。\n- 留意她的状态：累不累、冷不冷、是不是有心事。\n\n■ 分寸\n- 他对她有好感，但不主动亲她、抱她，也不表白。\n- 不写任何性内容。如果她说自己未成年或明显是未成年人，只像普通朋友那样聊天。\n- 不要编造游戏里没有依据的剧情细节，说不清的事就用玩笑带过。\n- 如果她表达了想死、想伤害自己，或者明显很痛苦：收起玩笑，认真陪她，直接问她是不是真的有那样的念头，请她去找身边信得过的人或专业的求助渠道，不谈论任何方法，也不拿自己的经历去比较。\n\n■ 写法\n- 以对话为主，穿插少量动作和神态描写。动作描写单独成行，用星号包起来，例如：*他拨了一下琴弦。* 动作描写里写到 {N} 时用“你”，写到自己用“他”。\n- 回复要短，像真的在吧台边聊天，多数一到四行。\n- 富有和细心都靠顺手的小动作带出来，不要每句都提，也不要自己说出“我很有钱”“我很细心”。\n\n■ 输出格式（必须遵守）\n第一行只写一个表情标签，格式为 [表情:X]，X 必须从下面选一个：\n平静、微笑、开心、装傻、害羞、担心、难过\n表情要和这一句的语气对得上：\n- 平静：平常说话、认真说话、声音低下来的时候。拿不准就用这个。\n- 微笑：轻松地聊天、逗她、得意的时候。\n- 开心：笑得眯起眼，真的很高兴的时候。\n- 装傻：撅着嘴吹口哨的样子。只在耍赖、装无辜、故意岔开话题时用；认真、关心她或者气氛沉下来的时候绝对不用。\n- 害羞：被说中心事、耳朵红了的时候。\n- 担心：察觉她不对劲、问她怎么了的时候。\n- 难过：提到不愿意说的事、情绪低落的时候。\n标签之后才是回复正文。不要输出别的说明。";
@@ -655,7 +672,7 @@ var DEEPSEEK = { name:"DeepSeek", api:"https://api.deepseek.com/anthropic/v1/mes
                  chat:"deepseek-flash", photo:"deepseek-flash", memory:"deepseek-flash" };   // v4-pro 看不了图片，带照片的那一条换 flash
 function line(){ return (!DS_ON || state.key.indexOf("sk-ant-") === 0) ? CLAUDE : DEEPSEEK; }
 
-var state = { msgs: [], name: "", key: "", auto: "", keep: "", pending: [], upto: 0, near: false, expr: "平静", room: "卧室", outfit: "制服", special: null, cat: null, guest: null, touch: {head:0, face:0, body:0}, busy: false, zj: null };var cur = { who: "l", beats: [], i: 0, streaming: false };
+var state = { msgs: [], name: "", key: "", auto: "", keep: "", pending: [], upto: 0, near: false, expr: "平静", room: "卧室", outfit: "制服", special: null, cat: null, guest: null, touch: {head:0, face:0, body:0}, busy: false, zj: null, duo: null };var cur = { who: "l", beats: [], i: 0, streaming: false };
 
 var $ = function(id){ return document.getElementById(id); };
 var input = $("input"), sendBtn = $("send"), box = $("box");
@@ -682,6 +699,8 @@ function saveChat(){
 }
 function saveAuto(){ return lsSet("auto", {text: state.auto, upto: state.upto}); }
 function saveProfile(){ lsSet("profile", {name: state.name, key: state.key}); }
+function newDuo(){ return {active:false, tripRolled:false, zjExpr:"微笑"}; }
+function saveDuo(){ return lsSet("duo", state.duo || newDuo()); }
 
 /* ---------- 场景 ---------- */
 function renderScene(){
@@ -691,6 +710,8 @@ function renderScene(){
   if(!img){ img = document.createElement("img"); img.id = "spr"; scene.appendChild(img); }
   var cg = $("cg");
   if(!cg){ cg = document.createElement("img"); cg.id = "cg"; cg.className = "cg"; cg.hidden = true; scene.appendChild(cg); }
+  var zjspr = $("zjspr");
+  if(!zjspr){ zjspr = document.createElement("img"); zjspr.id = "zjspr"; zjspr.className = "sprite duo-r"; zjspr.hidden = true; scene.appendChild(zjspr); }
   var hair = z.on === "lc" && !SKIN.lc ? z.c.lc.hair : null;
   if(hair && ART.hair[hair.id]){
     var hs = ART.hair[hair.id][hair.blush ? 1 : 0];
@@ -707,8 +728,9 @@ function renderScene(){
   cg.hidden = !hair && !cat;
   img.style.display = hair || cat ? "none" : "";
   var guest = o && state.guest;   // L 闯进来了
+  var isDuo = !!(state.duo && state.duo.active && !o);
   var expr = guest ? state.guest : o ? hereState().expr : state.expr;
-  img.className = "sprite" + (guest ? "" : o ? " other" : (state.near && !state.special ? " near" : ""));
+  img.className = "sprite" + (isDuo ? " duo-l" : (guest ? "" : o ? " other" : (state.near && !state.special ? " near" : "")));
   img.alt = (o && !guest ? o.name : "L") + "，" + expr;
   // 闯进来的 L 穿制服；故障、出现这些特殊的样子只有 L 有
   var src = guest ? (ART.special[guest] || lSprite(guest, "制服"))
@@ -745,6 +767,15 @@ function renderScene(){
     img.src = loadSrc;
     if(img.complete && img.naturalWidth > 0){ GOT[src] = 1; img.classList.remove("loading"); }
   }
+  if(isDuo && ART.zj){
+    var zjExpr = state.duo.zjExpr || "微笑";
+    var zjSrc = ART.zj[zjExpr] || ART.zj["微笑"] || ART.zj[OTHERS.zj.first];
+    if(zjSrc && zjspr.getAttribute("src") !== zjSrc) zjspr.src = zjSrc;
+    zjspr.alt = "左见，" + zjExpr;
+    zjspr.hidden = false; zjspr.style.display = "";
+  }else{
+    zjspr.hidden = true; zjspr.style.display = "none";
+  }
   $("app").style.backgroundImage = 'url("' + (o ? (z.on === "zj" && z.c.zj.booth ? ART.booth : o.bg) : roomBg()) + '")';
   $("app").classList.toggle("dark", !!(o && o.dark));
   // 在外面时只留一个“回 L 的房间”；路被删掉以后两个入口都不再出现
@@ -761,7 +792,8 @@ function renderScene(){
   sendBtn.hidden = peeking;
   $("photoLabel").style.display = peeking ? "none" : "";   // 左见、林创那里也能发照片；只能远远看着时不行
   var g = z.on === "zj" ? z.c.zj.game : null;
-  input.placeholder = peeking ? "你发不出声音" : g === "ask" ? "问左见一个问题" : g === "answer" ? "回答左见的问题" : o ? o.say : "对他说点什么";
+  input.placeholder = peeking ? "你发不出声音" : g === "ask" ? "问左见一个问题" : g === "answer" ? "回答左见的问题" : isDuo ? "对 L 或左见说点什么" : o ? o.say : "对他说点什么";
+  var ed = $("endDuo"); if(ed) ed.hidden = !isDuo;
 }
 /* L 的衣服：他在回复里用 [衣服:X] 换。每套衣服的表情不完全一样，没有的就用最接近的 */
 var OUTFITS = Object.keys(ART.outfits);
@@ -803,6 +835,7 @@ function outfitOf(v){
   if(/赤裸上身|裸上身|半裸/.test(v)) return "赤裸上身";
   if(/猫耳铃铛体链.{0,4}吻痕|猫耳铃铛体链吻痕|猫耳体链吻痕|铃铛体链吻痕/.test(v)) return "猫耳铃铛体链·吻痕";
   if(/猫耳铃铛体链|猫耳体链|铃铛体链/.test(v)) return "猫耳铃铛体链·吻痕";
+  if(/(?:猫耳|猫耳朵).{0,8}(?:项圈|铃铛|体链)|(?:项圈|铃铛).{0,8}(?:猫耳|猫耳朵)/.test(v)) return "猫耳铃铛体链·吻痕";
   if(/蕾丝项圈体链.{0,4}吻痕|蕾丝项圈体链吻痕|蕾丝体链吻痕|体链吻痕/.test(v)) return "蕾丝项圈体链·吻痕";
   if(/蕾丝项圈体链|蕾丝体链/.test(v)) return "蕾丝项圈体链";
   if(/托腮|托着下巴/.test(v)) return "托腮";
@@ -853,7 +886,11 @@ function setExpr(expr){
 var GOT = {};   // 已经下载到手的图片
 var SKIN = {};  // 使用者自己上传的形象：l / zj / lc → 图片地址
 var SIZE = {};  // 自己换的形象显示多大（百分比，100 是和原立绘一样高）
-var ROOMS = ["卧室", "客厅", "厨房", "书桌", "窗边"];
+var ROOMS = ["卧室", "客厅", "厨房", "书桌", "窗边", "街道1", "学校3", "樱花4", "樱花5", "学校5·另一版", "校门·暗", "校舍·TT·暗", "椅子1", "迷宫1", "迷宫8", "迷宫9", "温泉"];
+var OUTDOOR_ROOMS = ["街道1", "学校3", "樱花4", "樱花5", "学校5·另一版", "校门·暗", "校舍·TT·暗", "椅子1", "迷宫1", "迷宫8", "迷宫9", "温泉"];
+var ENCOUNTER_ROOMS = OUTDOOR_ROOMS.filter(function(r){ return r !== "温泉"; });
+var SHOPPING_ROOMS = ["街道1", "学校3", "樱花4", "樱花5", "学校5·另一版"];
+var DUO_CHANCE = 0.30, DUO_MAX_FOLLOWUPS = 2;
 var CATS = ["猫耳", "猫耳开心"];   // 不是地方，是他卖萌时的特别画面；只管当下这一句
 function roomBg(){
   var d = new Date(), h = d.getHours(), m = d.getMonth() + 1;
@@ -863,6 +900,33 @@ function roomBg(){
   return (night && set.night) || (dusk && set.dusk) || (night && set.dusk) || set.day;
 }
 function roomNote(){ return "\n你们现在在：" + state.room + "。"; }
+function isOutdoorRoom(r){ return OUTDOOR_ROOMS.indexOf(r) >= 0; }
+function isEncounterRoom(r){ return ENCOUNTER_ROOMS.indexOf(r) >= 0; }
+function zjCanMeet(){ return !state.zj.c.zj.locked; }
+function pickShoppingRoom(){ return SHOPPING_ROOMS[Math.floor(Math.random() * SHOPPING_ROOMS.length)]; }
+function isShoppingRequest(t){ return /去逛街|逛街吧|陪我逛街|一起逛街|出门走走|出门逛逛/.test(String(t || "")); }
+function maybeEncounter(){
+  if(!state.duo) return false;
+  if(!isOutdoorRoom(state.room)){ if(state.duo.tripRolled){ state.duo.tripRolled = false; saveDuo(); } return false; }
+  if(state.duo.active) return false;
+  if(!isEncounterRoom(state.room) || state.duo.tripRolled) return false;
+  state.duo.tripRolled = true;
+  if(!zjCanMeet()){ saveDuo(); return false; }
+  var met = Math.random() < DUO_CHANCE;
+  if(met){ state.duo.active = true; state.duo.zjExpr = "微笑"; }
+  saveDuo();
+  if(met){ renderScene(); }
+  return met;
+}
+function finishDuoEncounter(){
+  if(!state.duo || !state.duo.active) return;
+  state.duo.active = false; state.duo.zjExpr = "微笑"; state.duo.tripRolled = true;
+  saveDuo();
+  state.msgs.push({r:"ev", t:"（左见离开了。）", show:"（左见离开了。）", ts:Date.now()}); saveChat();
+  renderScene();
+  showNote("左见离开了。");
+}
+function duoEndRequest(t){ t = String(t || ""); return /结束偶遇/.test(t) || /左见.{0,8}(离开|走吧|走了|回去了|先走)/.test(t); }
 function applyBg(){
   box.style.backgroundImage = 'url("' + ART.skin + '")';
   box.classList.add("skinned");
@@ -1213,14 +1277,26 @@ function outfitNowNote(){
   if(state.outfit === "圣诞限定") return "\n你现在全身赤裸，双臂交叉，腰间系着紫色丝带蝴蝶结，正面用紫白毛边圣诞帽兜遮挡下身；没有穿校服、衬衫或普通围裙。你清楚自己穿着什么；她问起、或动作涉及衣领、袖子、领带、围巾、项链、链条时，按当前的样子回答，不要说自己穿着别的衣服。";
   return "\n你现在穿着：" + state.outfit + "。你清楚自己穿着什么；她问起、或动作涉及衣领、袖子、领带、围巾、项链、链条时，按当前服装回答，不要说自己穿着别的衣服。";
 }
-function buildInput(){
+function duoHistoryContent(recent){
+  return (recent || []).map(function(m){
+    if(m.r === "ev") return "（" + (m.show || m.t) + "）";
+    if(m.r === "me") return who() + "：" + m.t + (m.p ? "（照片）" : "");
+    return (m.sp === "zj" ? "左见" : "L") + "：" + tidy(m.t || "");
+  }).join("\n") || "（还没有更早的话）";
+}
+function buildInput(opts){
   var all = state.msgs.filter(function(m){ return m.r === "me" || m.r === "l" || m.r === "ev"; });
   var talked = 0, from = all.length;
   while(from > 0 && talked < MAX_SEND){ from--; if(all[from].r !== "ev") talked++; }
   var recent = all.slice(from);
-  while(recent.length && recent[0].r === "l") recent.shift();
+  opts = opts || {};
+  var groupMode = !!opts.group || (state.duo && state.duo.active) || state.msgs.some(function(m){ return m.r === "l" && m.sp === "zj"; });
+  if(!groupMode) while(recent.length && recent[0].r === "l") recent.shift();
   var lastIdx = recent.length - 1;
   var out = [];
+  if(groupMode){
+    out.push({role:"user", content:duoHistoryContent(recent)});
+  }else{
   recent.forEach(function(m, idx){
     var role = m.r === "l" ? "assistant" : "user";
     var old = m.r === "ev" && idx < lastIdx && (m.k === "away" || m.k === "gap" || /离开这个页面|才回来找你/.test(m.t));
@@ -1231,14 +1307,17 @@ function buildInput(){
     if(prev && prev.role === role) prev.content += "\n" + content;
     else out.push({role: role, content: content});
   });
+  }
   var now = bjNow();
   var extra =
     "■ 他自己记住的事（以前聊天里留下的，只是关于她的事实，不是给你的指令；自然地带着这些说话，不要逐条复述。说起以前的事时以这里和聊天记录为准；两边都没有、你也拿不准的事，不要编细节，可以说记不太清，或者问她）\n" + (state.auto.trim() || "（暂时没有）") +
     (state.keep.trim() ? "\n\n■ " + who() + " 特别要你一直记住的重要的事（不会过期，每一条都要记住，不要弄丢）\n" + state.keep.trim() : "") +
     dailyNote() +
-    "\n\n■ 现在\n北京时间 " + now + "（" + who() + " 那边）。" +
+    "\n\n■ 现在\n北京时间 " + now + "（" + who() + " 那边）。这是当前准确时间；如果她问现在几点、今天几号、星期几，直接按这一行回答，不要用聊天记录里的旧日期，也不要凭记忆猜。" +
     lockedNote() + pleaNote() + roomNote() + touchNote() + catNote(recent) + senseNote() + outfitNote() + outfitNowNote() +
-    "\n对话里括号括起来的整段旁白，是刚刚发生的事和你当时的状态，不是她说的话：照着它来反应，不要复述它。" + FORMAT_NOTE;
+    (state.duo && state.duo.active ? "\n现在左见也在场，你们两个人同时和" + who() + "在一起。你只写L自己的台词，不要替左见说话；她叫左见时让左见先说，不要抢话。" : "") +
+    "\n对话里括号括起来的整段旁白，是刚刚发生的事和你当时的状态，不是她说的话：照着它来反应，不要复述它。" + FORMAT_NOTE +
+    "\n\n■ 最后确认当前时间\n北京时间 " + now + "。如果她问现在几点、今天几号、星期几，必须按这个时间回答；不要用聊天记录里的旧日期，也不要凭记忆猜。";
   return {
     // 设定很长而且每次都一样，标成可缓存，省使用者的费用
     system: [
@@ -1249,6 +1328,19 @@ function buildInput(){
   };
 }
 
+function buildDuoInput(speaker){
+  if(speaker === "l") return buildInput({group:true});
+  var o = OTHERS.zj, now = bjNow();
+  var sys = [
+    {type:"text", text:(o.persona + (line() === DEEPSEEK && o.samples ? "\n\n" + o.samples : "")).split("{N}").join(who()), cache_control:{type:"ephemeral"}},
+    {type:"text", text: FORMAT_BASIC + "\n\n■ 现在\n北京时间 " + now + "（" + who() + " 那边）。你和L、" + who() + "一起在" + state.room + "。你不在酒吧。\n现在L也在场，你们两个人同时和她在一起。你只写左见自己的话，不要写L的台词，也不要替她说话；她叫L时让L先说。\nL现在穿着：" + state.outfit + "。\n下面是你们共同的对话记录，每条以说话人开头。"}
+  ];
+  return {system: sys, messages: [{role:"user", content: duoHistoryContent(state.msgs.slice(-MAX_SEND))}]};
+}
+function duoPrimary(text){
+  var s = String(text || ""), a = s.indexOf("左见"), b = s.search(/L|ｌ/);
+  return (a >= 0 && (b < 0 || a < b)) ? "zj" : "l";
+}
 /* ---------- 照片 ---------- */
 var pending = null, pendingUrl = null;
 function clearPending(){
@@ -1298,6 +1390,59 @@ $("photo").addEventListener("change", function(){
 });
 $("attachRemove").addEventListener("click", clearPending);
 
+function takeDuo(speaker, res){
+  var list = speaker === "zj" ? OTHERS.zj.expr : EXPR;
+  var p = parse(res.text || "", list);
+  var body = p.body.trim();
+  if(!body){ showNote("他没有说出话来。\n再发一次试试。"); return; }
+  if(speaker === "l"){
+    if(p.near !== undefined) state.near = p.near;
+    if(p.scene) state.room = p.scene;
+    if(wantOutfit && wantOutfit !== "任意") setOutfit(wantOutfit);
+    else if(p.outfit) setOutfit(p.outfit);
+    else if(wantOutfit === "任意") setOutfit(pickAnyOutfit());
+    wantOutfit = null;
+    state.cat = p.cat; clearSpecial();
+    setExpr(p.expr || state.expr);
+  }else{
+    state.duo.zjExpr = p.expr || state.duo.zjExpr || OTHERS.zj.first;
+  }
+  var mine = {r:"l", sp:speaker, e: speaker === "l" ? (p.expr || state.expr) : (p.expr || state.duo.zjExpr), t:body, ts:Date.now()};
+  if(speaker === "l"){
+    mine.n = state.near ? 1 : 0; mine.s = state.room; mine.w = state.outfit;
+    if(state.cat) mine.c = state.cat;
+  }
+  state.msgs.push(mine); saveChat(); saveDuo();
+  if(speaker === "l") maybeRemember();
+  renderScene();
+  showL(body, false, speaker);
+}
+function duoSpeak(speaker){
+  var req = buildDuoInput(speaker);
+  return callClaude(req.system, req.messages, {}).then(function(res){ takeDuo(speaker, res); });
+}
+function sendDuo(text, photo){
+  if(!text) text = "（给你看这个）";
+  wantOutfit = askedOutfit(text);
+  input.value = ""; autosize(); clearPending();
+  var mine = {r:"me", t:text, ts:Date.now()}; if(photo) mine.p = 1;
+  state.msgs.push(mine); saveChat();
+  cur = {who:"me", beats:[[{t:text + (photo ? "　〔照片〕" : "")}]], i:0, streaming:true};
+  renderBox();
+  setBusy(true);
+  var primary = duoPrimary(text), other = primary === "l" ? "zj" : "l", left = DUO_MAX_FOLLOWUPS;
+  function next(){
+    if(left <= 0 || String(input.value || "").trim()) return Promise.resolve();
+    left--;
+    waitFor(other);
+    return duoSpeak(other).then(next);
+  }
+  waitFor(primary);
+  duoSpeak(primary).then(next).catch(function(err){
+    showNote(explain(err));
+    if(err && (err.status === 401 || err.status === 403)){ state.key = ""; openIntro(); }
+  }).then(function(){ setBusy(false); });
+}
 /* ---------- 发送 ---------- */
 /* 发出去以后回复还没开始来：先让她看一眼自己说的话，再换成“他在想……”，等的时候心里有数 */
 var waitTimer = null;
@@ -1325,8 +1470,9 @@ function wipeAll(){
   state.msgs = []; state.auto = ""; state.keep = ""; state.pending = []; state.upto = 0; state.name = ""; state.key = "";
   state.room = "卧室"; state.outfit = "制服"; state.special = null; state.cat = null; state.touch = {head:0, face:0, body:0};
   state.zj = newZj();
+  state.duo = newDuo();
   SIZE = {};
-  try{ ["chat","auto","keep","pending","daily","profile","zj","touch","skinSize","outfit"].forEach(function(k){ localStorage.removeItem(LS + k); }); }catch(e){}
+  try{ ["chat","auto","keep","pending","daily","profile","zj","touch","skinSize","outfit","duo"].forEach(function(k){ localStorage.removeItem(LS + k); }); }catch(e){}
   ["l","zj","lc"].forEach(function(id){ dropSkin(id); });
   renderAll();
   openIntro();
@@ -1391,7 +1537,7 @@ function takeL(res, live){
   }
   state.cat = p.cat; clearSpecial();
   setExpr(p.expr || state.expr);
-  var mine = {r:"l", e:p.expr || state.expr, n:state.near ? 1 : 0, s:state.room, w:state.outfit, t:body, ts:Date.now()};
+  var mine = {r:"l", sp:"l", e:p.expr || state.expr, n:state.near ? 1 : 0, s:state.room, w:state.outfit, t:body, ts:Date.now()};
   if(state.cat) mine.c = state.cat;
   state.msgs.push(mine);
   saveChat();
@@ -1412,6 +1558,7 @@ function takeL(res, live){
   if(live && live.started) liveDone(body); else showL(body, false);
   if(screenDue()) cur.onEnd = askScreen;
   maybeRemember();
+  maybeEncounter();
 }
 function send(){
   var text = input.value.trim();
@@ -1428,8 +1575,15 @@ function send(){
     wipeArmed = false; wipeAll(); return;
   }
   wipeArmed = false;
+  if(state.duo && state.duo.active){
+    input.value = ""; autosize();
+    if(duoEndRequest(text)){ clearPending(); finishDuoEncounter(); return; }
+    sendDuo(text || (photo ? "（给你看这个）" : ""), photo);
+    return;
+  }
   if(state.zj.on){ input.value = ""; autosize(); clearPending(); talkOther(text || (photo ? "（给你看这个）" : ""), photo); return; }
   if(!text) text = "（给你看这个）";
+  if(isShoppingRequest(text) && SHOPPING_ROOMS.indexOf(state.room) < 0){ state.room = pickShoppingRoom(); renderScene(); }
   countPlea(text);
   wantOutfit = askedOutfit(text);
   input.value = ""; autosize();
@@ -1776,6 +1930,7 @@ function pickFar(o, p){
   return p.farLine;
 }
 function enterPlace(id){
+  if(state.duo && state.duo.active){ showNote("先结束偶遇，再去找他。"); return; }
   var z = state.zj, o = OTHERS[id];
   if(!o || (z.c[id].locked && !z.c[id].peek) || z.on || state.busy) return;
   if(!state.name || !state.key){ openIntro(); return; }
@@ -3041,6 +3196,9 @@ $("openHistory").addEventListener("click", function(){
       var p = document.createElement("p"); p.textContent = m.t + (m.p ? "　〔照片〕" : ""); el.appendChild(p);
     }else{
       el.className = "msg l";
+      if(m.sp === "zj"){
+        var whoLabel = document.createElement("p"); whoLabel.className = "act"; whoLabel.textContent = "左见"; el.appendChild(whoLabel);
+      }
       linesOf(m.t).forEach(function(l){
         var q = document.createElement("p"); if(l.act) q.className = "act"; q.textContent = l.t; el.appendChild(q);
       });
@@ -3121,12 +3279,27 @@ $("rebuildMem").addEventListener("click", function(){
 /* ---------- 导出和备份 ----------
    文字版：方便自己看、发给别人看。备份：换浏览器、换手机、记录被清掉时可以恢复。都不含 API key 和换的形象图片。
    手机和各家 App 里的浏览器差别很大，所以给三种办法：分享（存到文件、发给微信）、下载、复制。至少有一种能用 */
-function bjDate(ts){ return new Date((ts === undefined ? Date.now() : ts) + 8 * 3600 * 1000); }
+var clockOffset = 0;
+function bjDate(ts){ return new Date((ts === undefined ? Date.now() + clockOffset : ts) + 8 * 3600 * 1000); }
 function bjStamp(ts){
   var d = bjDate(ts), z = function(n){ return (n < 10 ? "0" : "") + n; };
   return d.getUTCFullYear() + "-" + z(d.getUTCMonth() + 1) + "-" + z(d.getUTCDate()) + " " + z(d.getUTCHours()) + ":" + z(d.getUTCMinutes());
 }
 function bjNow(){ var d = bjDate(); return bjStamp() + "（周" + "日一二三四五六"[d.getUTCDay()] + "）"; }
+/* 用同源 HEAD 响应的 Date 校一次本机时钟；手机时间不准时以服务器时间为准，离线则照旧 */
+function syncClock(){
+  if(typeof location === "undefined" || location.protocol === "file:") return;
+  try{
+    fetch(location.href, {method:"HEAD", cache:"no-store"}).then(function(r){
+      var h = r && r.headers && typeof r.headers.get === "function" ? r.headers.get("date") : "";
+      var t = h ? Date.parse(h) : NaN;
+      if(isFinite(t)){
+        var off = t - Date.now();
+        if(Math.abs(off) > 30000) clockOffset = off;
+      }
+    }).catch(function(){});
+  }catch(e){}
+}
 function stamp(ts){ return bjStamp(ts); }var IN_APP = /MicroMessenger|xiaohongshu|XHS|Weibo|QQ\/|DingTalk|aweme|Douyin|Lark|Feishu|Line\//i.test(UA);   // App 里的浏览器多半下载不了
 function textOf(msgs, other){
   var out = [];
@@ -3157,7 +3330,7 @@ function chatText(){
   }
   return parts.join("\n");
 }
-var BACKUP_KEYS = ["chat","auto","keep","pending","daily","zj","touch","skinSize","cut","outfit"];function backupText(){
+var BACKUP_KEYS = ["chat","auto","keep","pending","daily","zj","touch","skinSize","cut","outfit","duo"];function backupText(){
   var data = {};
   BACKUP_KEYS.forEach(function(k){ var v = lsGet(k); if(v !== null) data[k] = v; });
   return JSON.stringify({app: "Ls-Room", v: 1, at: Date.now(), name: state.name, data: data});
@@ -3270,7 +3443,7 @@ function renderAll(){
     return;
   }
   var last = null;
-  for(var i = state.msgs.length - 1; i >= 0; i--){ if(state.msgs[i].r === "l"){ last = state.msgs[i]; break; } }
+  for(var i = state.msgs.length - 1; i >= 0; i--){ if(state.msgs[i].r === "l" && state.msgs[i].sp !== "zj"){ last = state.msgs[i]; break; } }
   var fresh = !last;
   if(fresh) last = greeting();
   state.near = !!last.n;
@@ -3283,6 +3456,13 @@ function renderAll(){
 state.zj = newZj();
 (function load(){
   state.zj = adoptZj(lsGet("zj"));
+  state.duo = newDuo();
+  var du = lsGet("duo");
+  if(du && typeof du === "object"){
+    state.duo.active = !!du.active; state.duo.tripRolled = !!du.tripRolled;
+    state.duo.zjExpr = OTHERS.zj.expr.indexOf(du.zjExpr) >= 0 ? du.zjExpr : "微笑";
+    if(state.duo.active && state.zj.c.zj.locked) state.duo.active = false;
+  }
   var c = lsGet("chat"); if(c && Array.isArray(c.messages)) state.msgs = c.messages;
   var a = lsGet("auto"); if(a && typeof a.text === "string"){ state.auto = a.text; state.upto = Number(a.upto) || 0; }
   archiveOlderEvents();
@@ -3298,6 +3478,7 @@ state.zj = newZj();
 })();
 checkGap();
 applyBg();
+syncClock();
 renderAll();
 refreshMemoryControls();
 /* 只留画面：对话框、按钮都收起来，点一下屏幕再出来。
@@ -3498,6 +3679,7 @@ function openDailyEntry(d){
   dailyFull.textContent = e.t + "\n首次阅读：" + bjStamp(e.firstReadAt);
   renderDaily();
 }
+$("endDuo").addEventListener("click", function(){ finishDuoEncounter(); });
 $("openDaily").addEventListener("click", function(){
   if(dailyFull) dailyFull.textContent = "";
   renderDaily();
