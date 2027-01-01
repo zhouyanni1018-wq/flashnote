@@ -62,6 +62,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .sprite.near{transform:translateX(-50%) scale(1.6)}
 .sprite.duo-l{left:35%;height:87%!important;max-width:150%;z-index:2}
 .sprite.duo-r{left:66%;height:90%!important;max-width:150%;z-index:1}
+.sprite.duo-l,.sprite.duo-r{transition:opacity .25s ease, filter .25s ease, transform .7s cubic-bezier(.2,.7,.2,1)}
+.sprite.duo-l.duo-speaking,.sprite.duo-r.duo-speaking{opacity:1;filter:brightness(1.06) drop-shadow(0 0 10px rgba(255,238,205,.36))}
+.sprite.duo-l.duo-muted,.sprite.duo-r.duo-muted{opacity:.32;filter:saturate(.72) brightness(.82)}
+.sprite.duo-r.duo-speaking{z-index:2}
 .nosprite{
   position:absolute;left:16px;right:16px;top:22%;
   display:flex;justify-content:center;text-align:center;
@@ -776,6 +780,8 @@ function renderScene(){
   }else{
     zjspr.hidden = true; zjspr.style.display = "none";
   }
+  var nowSpeaker = cur ? (cur.speakers ? cur.speakers[cur.i] : cur.who) : "";
+  markDuoSpeaker(nowSpeaker);
   $("app").style.backgroundImage = 'url("' + (o ? (z.on === "zj" && z.c.zj.booth ? ART.booth : o.bg) : roomBg()) + '")';
   $("app").classList.toggle("dark", !!(o && o.dark));
   // 在外面时只留一个“回 L 的房间”；路被删掉以后两个入口都不再出现
@@ -918,8 +924,21 @@ function maybeEncounter(){
   if(met){ renderScene(); }
   return met;
 }
+function markDuoSpeaker(now){
+  var live = !!(state.duo && state.duo.active);
+  var l = $("spr"), z = $("zjspr");
+  if(l){
+    l.classList.toggle("duo-speaking", live && now === "l");
+    l.classList.toggle("duo-muted", live && now === "zj");
+  }
+  if(z){
+    z.classList.toggle("duo-speaking", live && now === "zj");
+    z.classList.toggle("duo-muted", live && now === "l");
+  }
+}
 function finishDuoEncounter(){
   if(!state.duo || !state.duo.active) return;
+  if(duoAwait) duoAwait.finish(false);
   state.duo.active = false; state.duo.zjExpr = "微笑"; state.duo.tripRolled = true;
   saveDuo();
   state.msgs.push({r:"ev", t:"（左见离开了。）", show:"（左见离开了。）", ts:Date.now()}); saveChat();
@@ -988,6 +1007,7 @@ function paint(n){
   var more = document.createElement("span"); more.className = "more";
   if(n >= total){
     if(cur.i < cur.beats.length - 1){ more.textContent = "▼"; more.className = "more go"; }
+    else if(cur.duoNext){ more.textContent = "▼"; more.className = "more go"; }
     else if(cur.streaming && !cur.waiting){ more.textContent = "……"; }
   }
   box.appendChild(more);
@@ -998,6 +1018,7 @@ function renderBox(instant){
   if(cur.hook) cur.hook(cur.i);
   var plate = $("plate");
   var now = cur.speakers ? cur.speakers[cur.i] : cur.who;
+  markDuoSpeaker(now);
   var other = OTHERS[now];
   plate.textContent = now === "me" ? who() : (other ? other.name : "L");
   plate.className = "plate" + (now === "me" ? " me" : (other ? " " + now : ""));
@@ -1421,6 +1442,33 @@ function duoSpeak(speaker){
   var req = buildDuoInput(speaker);
   return callClaude(req.system, req.messages, {}).then(function(res){ takeDuo(speaker, res); });
 }
+var duoAwait = null;
+function waitForDuoRead(){
+  return new Promise(function(resolve){
+    if(String(input.value || "").trim()){ resolve(false); return; }
+    var gate = { done:false, onEnd:null, finish:null };
+    gate.onEnd = function(){ gate.finish(!String(input.value || "").trim()); };
+    gate.finish = function(go){
+      if(gate.done) return;
+      gate.done = true;
+      if(duoAwait === gate) duoAwait = null;
+      if(cur && cur.onEnd === gate.onEnd) cur.onEnd = null;
+      if(cur && cur.duoNext){
+        cur.duoNext = false;
+        var more = box.querySelector(".more");
+        if(more){ more.textContent = ""; more.className = "more"; }
+      }
+      resolve(go);
+    };
+    duoAwait = gate;
+    cur.onEnd = gate.onEnd;
+    cur.duoNext = true;
+    if(!typer && cur.i >= cur.beats.length - 1){
+      var moreNow = box.querySelector(".more");
+      if(moreNow){ moreNow.textContent = "▼"; moreNow.className = "more go"; }
+    }
+  });
+}
 function sendDuo(text, photo){
   if(!text) text = "（给你看这个）";
   wantOutfit = askedOutfit(text);
@@ -1431,14 +1479,17 @@ function sendDuo(text, photo){
   renderBox();
   setBusy(true);
   var primary = duoPrimary(text), other = primary === "l" ? "zj" : "l", left = DUO_MAX_FOLLOWUPS;
-  function next(){
-    if(left <= 0 || String(input.value || "").trim()) return Promise.resolve();
-    left--;
-    waitFor(other);
-    return duoSpeak(other).then(next);
+  function afterRead(){
+    if(left <= 0 || !state.duo || !state.duo.active) return Promise.resolve();
+    return waitForDuoRead().then(function(go){
+      if(!go || left <= 0 || !state.duo || !state.duo.active) return;
+      left--;
+      waitFor(other);
+      return duoSpeak(other).then(afterRead);
+    });
   }
   waitFor(primary);
-  duoSpeak(primary).then(next).catch(function(err){
+  duoSpeak(primary).then(afterRead).catch(function(err){
     showNote(explain(err));
     if(err && (err.status === 401 || err.status === 403)){ state.key = ""; openIntro(); }
   }).then(function(){ setBusy(false); });
@@ -3143,6 +3194,9 @@ function autosize(){
   input.style.height = Math.min(input.scrollHeight, 120) + "px";
 }
 input.addEventListener("input", autosize);
+input.addEventListener("input", function(){
+  if(duoAwait && String(input.value || "").trim()) duoAwait.finish(false);
+});
 input.addEventListener("keydown", function(e){
   if(e.key === "Enter" && !e.shiftKey && !e.isComposing){
     e.preventDefault();
