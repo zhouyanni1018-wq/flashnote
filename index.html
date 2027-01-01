@@ -896,7 +896,7 @@ var ROOMS = ["卧室", "客厅", "厨房", "书桌", "窗边", "街道1", "学�
 var OUTDOOR_ROOMS = ["街道1", "学校3", "樱花4", "樱花5", "学校5·另一版", "校门·暗", "校舍·TT·暗", "椅子1", "迷宫1", "迷宫8", "迷宫9", "温泉"];
 var ENCOUNTER_ROOMS = OUTDOOR_ROOMS.filter(function(r){ return r !== "温泉"; });
 var SHOPPING_ROOMS = ["街道1", "学校3", "樱花4", "樱花5", "学校5·另一版"];
-var DUO_CHANCE = 0.30, DUO_MAX_FOLLOWUPS = 2;
+var DUO_CHANCE = 0.30, DUO_MAX_FOLLOWUPS = 1;
 var CATS = ["猫耳", "猫耳开心"];   // 不是地方，是他卖萌时的特别画面；只管当下这一句
 function roomBg(){
   var d = new Date(), h = d.getHours(), m = d.getMonth() + 1;
